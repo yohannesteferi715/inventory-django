@@ -12,6 +12,7 @@ from .forms import InvenotryItemForm
 import json
 import csv
 from django.http import HttpResponse
+from datetime import datetime
 # Create your views here.
 @method_decorator(never_cache, name='dispatch')
 class Index(TemplateView):
@@ -348,3 +349,166 @@ class ImportCSV(LoginRequiredMixin, View):
             messages.info(request, 'No items to import.')
         
         return redirect('dashboard')
+
+class ExportPDF(LoginRequiredMixin, View):
+    """Export inventory report to PDF format"""
+    def get(self, request):
+        try:
+            from reportlab.lib.pagesizes import letter, A4
+            from reportlab.lib import colors
+            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+            from reportlab.lib.units import inch
+            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
+            from reportlab.lib.enums import TA_CENTER, TA_LEFT
+        except ImportError:
+            messages.error(request, 'PDF export requires reportlab. Install it with: pip install reportlab')
+            return redirect('dashboard')
+        
+        # Get user's items
+        items = InvenotryItem.objects.filter(user_id=request.user.id).order_by('name')
+        
+        # Calculate statistics
+        total_items = items.count()
+        total_quantity = sum(item.quantity for item in items)
+        low_stock_items = [item for item in items if item.is_low_stock]
+        low_stock_count = len(low_stock_items)
+        
+        # Create the HttpResponse object with PDF header
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="inventory_report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf"'
+        
+        # Create the PDF object
+        doc = SimpleDocTemplate(response, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        
+        # Container for the 'Flowable' objects
+        elements = []
+        
+        # Define styles
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=24,
+            textColor=colors.HexColor('#4F81BD'),
+            spaceAfter=30,
+            alignment=TA_CENTER
+        )
+        
+        heading_style = ParagraphStyle(
+            'CustomHeading',
+            parent=styles['Heading2'],
+            fontSize=14,
+            textColor=colors.HexColor('#4F81BD'),
+            spaceAfter=12,
+            spaceBefore=12
+        )
+        
+        # Add title
+        title = Paragraph("Inventory Management Report", title_style)
+        elements.append(title)
+        
+        # Add generation date
+        date_text = Paragraph(f"<para align=center>Generated on: {datetime.now().strftime('%B %d, %Y at %I:%M %p')}</para>", styles['Normal'])
+        elements.append(date_text)
+        elements.append(Spacer(1, 0.3*inch))
+        
+        # Add summary statistics
+        summary_heading = Paragraph("Summary Statistics", heading_style)
+        elements.append(summary_heading)
+        
+        summary_data = [
+            ['Total Items', str(total_items)],
+            ['Total Quantity', str(total_quantity)],
+            ['Low Stock Items', str(low_stock_count)],
+            ['Categories', str(Category.objects.count())]
+        ]
+        
+        summary_table = Table(summary_data, colWidths=[3*inch, 2*inch])
+        summary_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E8F4F8')),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 11),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.grey)
+        ]))
+        elements.append(summary_table)
+        elements.append(Spacer(1, 0.3*inch))
+        
+        # Add low stock alerts if any
+        if low_stock_items:
+            alert_heading = Paragraph("⚠ Low Stock Alerts", heading_style)
+            elements.append(alert_heading)
+            
+            alert_data = [['Item Name', 'Current Qty', 'Threshold', 'Category']]
+            for item in low_stock_items[:10]:  # Show top 10
+                category_name = item.category.name if item.category else 'N/A'
+                alert_data.append([
+                    item.name,
+                    str(item.quantity),
+                    str(item.low_stock_threshold),
+                    category_name
+                ])
+            
+            alert_table = Table(alert_data, colWidths=[2.5*inch, 1.2*inch, 1.2*inch, 1.6*inch])
+            alert_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#FF6B6B')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+                ('TOPPADDING', (0, 0), (-1, -1), 10),
+                ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#FFF5F5')])
+            ]))
+            elements.append(alert_table)
+            elements.append(Spacer(1, 0.3*inch))
+        
+        # Add all items table
+        items_heading = Paragraph("Complete Inventory List", heading_style)
+        elements.append(items_heading)
+        
+        # Create items table data
+        items_data = [['ID', 'Name', 'Quantity', 'Category', 'Threshold', 'Status']]
+        for item in items:
+            status = 'Low Stock' if item.is_low_stock else 'In Stock'
+            category_name = item.category.name if item.category else 'N/A'
+            items_data.append([
+                str(item.id),
+                item.name[:30],  # Truncate long names
+                str(item.quantity),
+                category_name[:20],
+                str(item.low_stock_threshold),
+                status
+            ])
+        
+        items_table = Table(items_data, colWidths=[0.5*inch, 2*inch, 0.9*inch, 1.3*inch, 0.9*inch, 1*inch])
+        items_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4F81BD')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('FONTSIZE', (0, 1), (-1, -1), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F0F0F0')])
+        ]))
+        elements.append(items_table)
+        
+        # Add footer
+        elements.append(Spacer(1, 0.3*inch))
+        footer_text = Paragraph(
+            f"<para align=center><i>End of Report - Total {total_items} items listed</i></para>",
+            styles['Normal']
+        )
+        elements.append(footer_text)
+        
+        # Build PDF
+        doc.build(elements)
+        
+        return response
