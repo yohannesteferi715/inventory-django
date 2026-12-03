@@ -15,8 +15,13 @@ from django.http import HttpResponse
 from datetime import datetime
 # Create your views here.
 @method_decorator(never_cache, name='dispatch')
-class Index(TemplateView):
-    template_name='inventory/index.html'
+class Index(View):
+    def get(self, request):
+        # If user is already logged in, show them the dashboard
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+        # Otherwise show the landing page
+        return render(request, 'inventory/index.html')
 
 class Dashboard(LoginRequiredMixin,View):
     def get(self,request):
