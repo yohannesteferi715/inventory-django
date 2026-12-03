@@ -43,8 +43,8 @@
       <div class="card h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
-            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px;">TOTAL ITEMS</p>
-            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700;">{{ total_items }}</h3>
+            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; color: #595959;">TOTAL ITEMS</p>
+            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700; color: #0d0d0d;">{{ total_items }}</h3>
           </div>
           <div class="text-primary" style="font-size: 2.5rem; opacity: 0.1;">
             <i class="bi bi-box-seam"></i>
@@ -57,8 +57,8 @@
       <div class="card h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
-            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px;">TOTAL UNITS</p>
-            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700;">{{ total_quantity }}</h3>
+            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; color: #595959;">TOTAL UNITS</p>
+            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700; color: #0d0d0d;">{{ total_quantity }}</h3>
           </div>
           <div class="text-success" style="font-size: 2.5rem; opacity: 0.1;">
             <i class="bi bi-stack"></i>
@@ -71,8 +71,8 @@
       <div class="card h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
-            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px;">LOW STOCK</p>
-            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700; color: #e17055;">{{ low_stock_count }}</h3>
+            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; color: #595959;">LOW STOCK</p>
+            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700; color: #c92a2a;">{{ low_stock_count }}</h3>
           </div>
           <div class="text-danger" style="font-size: 2.5rem; opacity: 0.1;">
             <i class="bi bi-exclamation-triangle"></i>
@@ -85,8 +85,8 @@
       <div class="card h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
-            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px;">CATEGORIES</p>
-            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700;">{{ categories|length }}</h3>
+            <p class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; color: #595959;">CATEGORIES</p>
+            <h3 class="mb-0" style="font-size: 2rem; font-weight: 700; color: #0d0d0d;">{{ categories|length }}</h3>
           </div>
           <div class="text-info" style="font-size: 2.5rem; opacity: 0.1;">
             <i class="bi bi-tags"></i>
@@ -102,14 +102,14 @@
     <div class="col-lg-6">
       <div class="card h-100">
         <div class="card-header border-0 bg-white p-4">
-          <h5 class="mb-0" style="font-weight: 600;">Items by Category</h5>
+          <h5 class="mb-0" style="font-weight: 700; color: #0d0d0d;">Items by Category</h5>
         </div>
         <div class="card-body">
           {% if category_data %}
             <div id="categoryBarChart" style="height: 300px;"></div>
           {% else %}
             <div class="text-center py-5 text-muted">
-              <p>No data available</p>
+              <p style="color: #595959;">No data available</p>
             </div>
           {% endif %}
         </div>
@@ -120,14 +120,14 @@
     <div class="col-lg-6">
       <div class="card h-100">
         <div class="card-header border-0 bg-white p-4">
-          <h5 class="mb-0" style="font-weight: 600;">Stock Distribution</h5>
+          <h5 class="mb-0" style="font-weight: 700; color: #0d0d0d;">Stock Distribution</h5>
         </div>
         <div class="card-body">
           {% if category_data %}
             <div id="categoryAreaChart" style="height: 300px;"></div>
           {% else %}
             <div class="text-center py-5 text-muted">
-              <p>No data available</p>
+              <p style="color: #595959;">No data available</p>
             </div>
           {% endif %}
         </div>
@@ -141,7 +141,7 @@
     <div class="col-lg-5">
       <div class="card h-100">
         <div class="card-header border-0 bg-white p-4">
-          <h5 class="mb-0" style="font-weight: 600;">
+          <h5 class="mb-0" style="font-weight: 700; color: #0d0d0d;">
             <i class="bi bi-bell-fill text-warning"></i> Low Stock Alerts
           </h5>
         </div>
@@ -152,17 +152,17 @@
                 <div class="list-group-item px-4 py-3 border-bottom">
                   <div class="d-flex justify-content-between align-items-start">
                     <div class="flex-grow-1">
-                      <h6 class="mb-1" style="font-weight: 600;">{{ item.name }}</h6>
-                      <small class="text-muted">
+                      <h6 class="mb-1" style="font-weight: 700; color: #0d0d0d;">{{ item.name }}</h6>
+                      <small class="text-muted" style="color: #595959; font-weight: 500;">
                         {% if item.category %}{{ item.category.name }}{% else %}Uncategorized{% endif %}
                       </small>
                     </div>
                     <div class="text-end ms-2">
-                      <span class="badge bg-danger rounded-pill" style="font-weight: 600;">
+                      <span class="badge bg-danger rounded-pill" style="font-weight: 700;">
                         {{ item.quantity }}
                       </span>
                       <br>
-                      <small class="text-muted">Min: {{ item.low_stock_threshold }}</small>
+                      <small class="text-muted" style="color: #595959; font-weight: 500;">Min: {{ item.low_stock_threshold }}</small>
                     </div>
                   </div>
                 </div>
@@ -171,7 +171,7 @@
           {% else %}
             <div class="text-center py-5 text-muted">
               <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
-              <p class="mt-2 mb-0" style="font-weight: 500;">All items well stocked</p>
+              <p class="mt-2 mb-0" style="font-weight: 700; color: #0d0d0d;">All items well stocked</p>
             </div>
           {% endif %}
         </div>
@@ -182,7 +182,7 @@
     <div class="col-lg-7">
       <div class="card h-100">
         <div class="card-header border-0 bg-white p-4">
-          <h5 class="mb-0" style="font-weight: 600;">
+          <h5 class="mb-0" style="font-weight: 700; color: #0d0d0d;">
             <i class="bi bi-search"></i> Search & Filter
           </h5>
         </div>
@@ -190,14 +190,14 @@
           <form method="get" action="{% url 'dashboard' %}">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label small mb-2" style="font-weight: 600;">Search</label>
+                <label class="form-label small mb-2" style="font-weight: 700; color: #0d0d0d;">Search</label>
                 <input type="text" name="search" class="form-control" 
                        placeholder="Search by name..." value="{{ search_query }}"
-                       style="border-radius: 8px; border: 1px solid #e1e8ed;">
+                       style="border-radius: 8px; border: 1px solid #e1e8ed; color: #1a1a1a;">
               </div>
               <div class="col-md-3">
-                <label class="form-label small mb-2" style="font-weight: 600;">Category</label>
-                <select name="category" class="form-select" style="border-radius: 8px; border: 1px solid #e1e8ed;">
+                <label class="form-label small mb-2" style="font-weight: 700; color: #0d0d0d;">Category</label>
+                <select name="category" class="form-select" style="border-radius: 8px; border: 1px solid #e1e8ed; color: #1a1a1a;">
                   <option value="">All</option>
                   {% for category in categories %}
                     <option value="{{ category.id }}" 
@@ -208,16 +208,16 @@
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label small mb-2" style="font-weight: 600;">Status</label>
-                <select name="stock_status" class="form-select" style="border-radius: 8px; border: 1px solid #e1e8ed;">
+                <label class="form-label small mb-2" style="font-weight: 700; color: #0d0d0d;">Status</label>
+                <select name="stock_status" class="form-select" style="border-radius: 8px; border: 1px solid #e1e8ed; color: #1a1a1a;">
                   <option value="">All</option>
                   <option value="low" {% if selected_stock_status == 'low' %}selected{% endif %}>Low Stock</option>
                   <option value="in_stock" {% if selected_stock_status == 'in_stock' %}selected{% endif %}>In Stock</option>
                 </select>
               </div>
               <div class="col-md-9">
-                <label class="form-label small mb-2" style="font-weight: 600;">Sort By</label>
-                <select name="sort" class="form-select" style="border-radius: 8px; border: 1px solid #e1e8ed;">
+                <label class="form-label small mb-2" style="font-weight: 700; color: #0d0d0d;">Sort By</label>
+                <select name="sort" class="form-select" style="border-radius: 8px; border: 1px solid #e1e8ed; color: #1a1a1a;">
                   <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
                   <option value="quantity_asc" {% if selected_sort == 'quantity_asc' %}selected{% endif %}>Quantity (Low-High)</option>
                   <option value="quantity_desc" {% if selected_sort == 'quantity_desc' %}selected{% endif %}>Quantity (High-Low)</option>
@@ -226,7 +226,7 @@
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label small mb-2" style="font-weight: 600;">&nbsp;</label>
+                <label class="form-label small mb-2" style="font-weight: 700; color: #0d0d0d;">&nbsp;</label>
                 <button type="submit" class="btn btn-primary w-100" style="border-radius: 8px;">
                   Apply
                 </button>
@@ -248,7 +248,7 @@
   <!-- Items Table -->
   <div class="card mb-5">
     <div class="card-header border-0 bg-white p-4">
-      <h5 class="mb-0" style="font-weight: 600;">
+      <h5 class="mb-0" style="font-weight: 700; color: #0d0d0d;">
         Inventory Items
         <span class="badge bg-secondary ms-2">{{ items|length }}</span>
       </h5>
@@ -256,7 +256,7 @@
     <div class="card-body p-0">
       {% if items|length == 0 %}
         <div class="text-center py-5">
-          <p class="text-muted">No items found</p>
+          <p class="text-muted" style="color: #595959;">No items found</p>
           <a href="{% url 'additem' %}" class="btn btn-primary btn-sm">
             Add First Item
           </a>
@@ -266,39 +266,39 @@
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th style="font-weight: 600; border-bottom: 2px solid #e1e8ed;">ID</th>
-                <th style="font-weight: 600; border-bottom: 2px solid #e1e8ed;">Name</th>
-                <th style="font-weight: 600; border-bottom: 2px solid #e1e8ed;" class="text-center">Qty</th>
-                <th style="font-weight: 600; border-bottom: 2px solid #e1e8ed;">Category</th>
-                <th style="font-weight: 600; border-bottom: 2px solid #e1e8ed;" class="text-center">Status</th>
-                <th style="font-weight: 600; border-bottom: 2px solid #e1e8ed;" class="text-center">Actions</th>
+                <th style="font-weight: 700; border-bottom: 2px solid #e1e8ed; color: #0d0d0d;">ID</th>
+                <th style="font-weight: 700; border-bottom: 2px solid #e1e8ed; color: #0d0d0d;">Name</th>
+                <th style="font-weight: 700; border-bottom: 2px solid #e1e8ed; color: #0d0d0d;" class="text-center">Qty</th>
+                <th style="font-weight: 700; border-bottom: 2px solid #e1e8ed; color: #0d0d0d;">Category</th>
+                <th style="font-weight: 700; border-bottom: 2px solid #e1e8ed; color: #0d0d0d;" class="text-center">Status</th>
+                <th style="font-weight: 700; border-bottom: 2px solid #e1e8ed; color: #0d0d0d;" class="text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
               {% for item in items %}
                 <tr style="font-size: 0.95rem;">
-                  <td style="color: #636e72; font-weight: 500;">#{{ item.id }}</td>
-                  <td style="font-weight: 600;">{{ item.name }}</td>
+                  <td style="color: #595959; font-weight: 700;">#{{ item.id }}</td>
+                  <td style="font-weight: 700; color: #0d0d0d;">{{ item.name }}</td>
                   <td class="text-center">
                     <span class="badge {% if item.is_low_stock %}bg-danger{% else %}bg-success{% endif %}" 
-                          style="font-weight: 600; padding: 0.5rem 0.75rem;">
+                          style="font-weight: 700; padding: 0.5rem 0.75rem;">
                       {{ item.quantity }}
                     </span>
                   </td>
                   <td>
                     {% if item.category %}
-                      <span class="badge bg-light text-dark" style="font-weight: 500;">
+                      <span class="badge bg-light text-dark" style="font-weight: 700;">
                         {{ item.category.name }}
                       </span>
                     {% else %}
-                      <span class="text-muted">-</span>
+                      <span class="text-muted" style="color: #595959;">-</span>
                     {% endif %}
                   </td>
                   <td class="text-center">
                     {% if item.is_low_stock %}
-                      <span class="badge bg-warning" style="font-weight: 600;">Low Stock</span>
+                      <span class="badge bg-warning text-dark" style="font-weight: 700;">Low Stock</span>
                     {% else %}
-                      <span class="badge bg-success" style="font-weight: 600;">In Stock</span>
+                      <span class="badge bg-success" style="font-weight: 700;">In Stock</span>
                     {% endif %}
                   </td>
                   <td class="text-center">
