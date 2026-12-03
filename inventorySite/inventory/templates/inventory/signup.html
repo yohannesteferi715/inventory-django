@@ -14,13 +14,13 @@
               <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
                 <i class="bi bi-person-plus text-success" style="font-size: 2.5rem;"></i>
               </div>
-              <h2 class="fw-bold mb-2">Create Account</h2>
-              <p class="text-muted">Join us and start managing your inventory</p>
+              <h2 class="fw-bold mb-2" style="font-size: 1.8rem; font-weight: 800; color: #0d0d0d;">Create Account</h2>
+              <p style="color: #595959; font-weight: 600;">Join us and start managing your inventory</p>
             </div>
 
             <!-- Error Messages -->
             {% if form.errors %}
-              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <div class="alert alert-danger alert-dismissible fade show" role="alert" style="background-color: #fef2f2; border-left: 4px solid #e74c3c; border-radius: 8px; color: #0d0d0d; font-weight: 600;">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
                 <strong>Oops! There were some errors:</strong>
                 <ul class="mb-0 mt-2">
@@ -44,16 +44,16 @@
               <div class="row">
                 <!-- Username Field -->
                 <div class="col-12 mb-3">
-                  <label for="{{ form.username.id_for_label }}" class="form-label fw-bold">
+                  <label for="{{ form.username.id_for_label }}" class="form-label fw-bold" style="font-weight: 700; color: #0d0d0d;">
                     <i class="bi bi-person"></i> Username
                   </label>
                   {{ form.username }}
-                  <div class="form-text">Letters, digits and @/./+/-/_ only</div>
+                  <div class="form-text" style="color: #595959; font-weight: 600;">Letters, digits and @/./+/-/_ only</div>
                 </div>
 
                 <!-- Email Field -->
                 <div class="col-12 mb-3">
-                  <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">
+                  <label for="{{ form.email.id_for_label }}" class="form-label fw-bold" style="font-weight: 700; color: #0d0d0d;">
                     <i class="bi bi-envelope"></i> Email Address
                   </label>
                   {{ form.email }}
@@ -61,7 +61,7 @@
 
                 <!-- Password Field -->
                 <div class="col-md-6 mb-3">
-                  <label for="{{ form.password1.id_for_label }}" class="form-label fw-bold">
+                  <label for="{{ form.password1.id_for_label }}" class="form-label fw-bold" style="font-weight: 700; color: #0d0d0d;">
                     <i class="bi bi-lock"></i> Password
                   </label>
                   {{ form.password1 }}
@@ -69,7 +69,7 @@
 
                 <!-- Confirm Password Field -->
                 <div class="col-md-6 mb-4">
-                  <label for="{{ form.password2.id_for_label }}" class="form-label fw-bold">
+                  <label for="{{ form.password2.id_for_label }}" class="form-label fw-bold" style="font-weight: 700; color: #0d0d0d;">
                     <i class="bi bi-lock-fill"></i> Confirm Password
                   </label>
                   {{ form.password2 }}
@@ -77,12 +77,12 @@
               </div>
 
               <!-- Password Requirements -->
-              <div class="alert alert-info d-flex align-items-start mb-4">
+              <div class="alert alert-info d-flex align-items-start mb-4" style="background-color: #f0f9ff; border-left: 4px solid #3498db; border-radius: 8px; color: #0d0d0d; font-weight: 600;">
                 <i class="bi bi-info-circle me-2 mt-1"></i>
                 <div>
                   <small>
-                    <strong>Password must:</strong>
-                    <ul class="mb-0 mt-1 ps-3">
+                    <strong style="color: #0d0d0d;">Password must:</strong>
+                    <ul class="mb-0 mt-1 ps-3" style="color: #0d0d0d;">
                       <li>Be at least 8 characters long</li>
                       <li>Not be entirely numeric</li>
                       <li>Not be too common</li>
@@ -93,7 +93,7 @@
 
               <!-- Submit Button -->
               <div class="d-grid mb-4">
-                <button type="submit" class="btn btn-success btn-lg py-3">
+                <button type="submit" class="btn btn-success btn-lg py-3" style="background-color: #27ae60 !important; color: #ffffff !important; font-weight: 800; box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4); border: none;">
                   <i class="bi bi-rocket-takeoff"></i> Create Account
                 </button>
               </div>
@@ -101,14 +101,14 @@
 
             <!-- Divider -->
             <div class="text-center mb-3">
-              <hr class="my-4">
+              <hr class="my-4" style="border-color: #e1e8ed;">
             </div>
 
             <!-- Login Link -->
             <div class="text-center">
-              <p class="text-muted mb-0">
+              <p style="color: #595959; font-weight: 600; margin-bottom: 0;">
                 Already have an account? 
-                <a href="{% url 'login' %}" class="text-success fw-bold text-decoration-none">
+                <a href="{% url 'login' %}" class="text-decoration-none" style="color: #27ae60; font-weight: 800;">
                   Sign In <i class="bi bi-arrow-right"></i>
                 </a>
               </p>
@@ -118,7 +118,7 @@
 
         <!-- Back to Home -->
         <div class="text-center mt-4">
-          <a href="{% url 'index' %}" class="text-white text-decoration-none">
+          <a href="{% url 'index' %}" class="text-decoration-none" style="color: #ffffff; font-weight: 700;">
             <i class="bi bi-arrow-left"></i> Back to Home
           </a>
         </div>
@@ -128,9 +128,23 @@
 </div>
 
 <style>
-  .form-control:focus {
-    border-color: #28a745;
-    box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+  .form-control, .form-select {
+    border-color: #d0d7de !important;
+    color: #1a1a1a !important;
+    font-weight: 600 !important;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+  }
+  
+  .form-control::placeholder {
+    color: #999 !important;
+    font-weight: 600 !important;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    border-color: #27ae60 !important;
+    box-shadow: 0 0 0 0.25rem rgba(39, 174, 96, 0.25) !important;
+    color: #1a1a1a !important;
   }
   
   .card {
@@ -146,11 +160,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-  
-  .form-control, .form-select {
-    border-radius: 0.5rem;
-    padding: 0.75rem;
   }
 </style>
 

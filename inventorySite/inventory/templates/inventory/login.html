@@ -14,8 +14,8 @@
               <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
                 <i class="bi bi-box-seam text-primary" style="font-size: 2.5rem;"></i>
               </div>
-              <h2 class="fw-bold mb-2">Welcome Back!</h2>
-              <p class="text-muted">Sign in to your inventory account</p>
+              <h2 class="fw-bold mb-2" style="font-size: 1.8rem; font-weight: 800; color: #0d0d0d;">Welcome Back!</h2>
+              <p style="color: #595959; font-weight: 600;">Sign in to your inventory account</p>
             </div>
 
             <!-- Login Form -->
@@ -24,23 +24,23 @@
               
               <!-- Username Field -->
               <div class="mb-3">
-                <label class="form-label fw-bold">
+                <label class="form-label fw-bold" style="font-weight: 700; color: #0d0d0d;">
                   <i class="bi bi-person"></i> Username
                 </label>
-                <input type="text" name="username" class="form-control form-control-lg" placeholder="Enter your username" required autofocus>
+                <input type="text" name="username" class="form-control form-control-lg" placeholder="Enter your username" required autofocus style="border: 2px solid #d0d7de; border-radius: 8px; font-weight: 600; color: #1a1a1a;">
               </div>
 
               <!-- Password Field -->
               <div class="mb-4">
-                <label class="form-label fw-bold">
+                <label class="form-label fw-bold" style="font-weight: 700; color: #0d0d0d;">
                   <i class="bi bi-lock"></i> Password
                 </label>
-                <input type="password" name="password" class="form-control form-control-lg" placeholder="Enter your password" required>
+                <input type="password" name="password" class="form-control form-control-lg" placeholder="Enter your password" required style="border: 2px solid #d0d7de; border-radius: 8px; font-weight: 600; color: #1a1a1a;">
               </div>
 
               <!-- Error Messages -->
               {% if form.errors %}
-                <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <div class="alert alert-danger d-flex align-items-center" role="alert" style="background-color: #fef2f2; border-left: 4px solid #e74c3c; border-radius: 8px; color: #0d0d0d; font-weight: 600;">
                   <i class="bi bi-exclamation-triangle-fill me-2"></i>
                   <div>
                     Invalid username or password. Please try again.
@@ -50,7 +50,7 @@
 
               <!-- Submit Button -->
               <div class="d-grid mb-4">
-                <button type="submit" class="btn btn-primary btn-lg py-3">
+                <button type="submit" class="btn btn-primary btn-lg py-3" style="background-color: #667eea !important; color: #ffffff !important; font-weight: 800; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); border: none;">
                   <i class="bi bi-box-arrow-in-right"></i> Sign In
                 </button>
               </div>
@@ -58,14 +58,14 @@
 
             <!-- Divider -->
             <div class="text-center mb-3">
-              <hr class="my-4">
+              <hr class="my-4" style="border-color: #e1e8ed;">
             </div>
 
             <!-- Sign Up Link -->
             <div class="text-center">
-              <p class="text-muted mb-0">
+              <p style="color: #595959; font-weight: 600; margin-bottom: 0;">
                 Don't have an account? 
-                <a href="{% url 'signup' %}" class="text-primary fw-bold text-decoration-none">
+                <a href="{% url 'signup' %}" class="text-decoration-none" style="color: #667eea; font-weight: 800;">
                   Create Account <i class="bi bi-arrow-right"></i>
                 </a>
               </p>
@@ -75,7 +75,7 @@
 
         <!-- Back to Home -->
         <div class="text-center mt-4">
-          <a href="{% url 'index' %}" class="text-white text-decoration-none">
+          <a href="{% url 'index' %}" class="text-decoration-none" style="color: #ffffff; font-weight: 700;">
             <i class="bi bi-arrow-left"></i> Back to Home
           </a>
         </div>
@@ -85,9 +85,21 @@
 </div>
 
 <style>
+  .form-control {
+    border-color: #d0d7de !important;
+    color: #1a1a1a !important;
+    font-weight: 600 !important;
+  }
+  
+  .form-control::placeholder {
+    color: #999 !important;
+    font-weight: 600 !important;
+  }
+  
   .form-control:focus {
-    border-color: #667eea;
-    box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    border-color: #667eea !important;
+    box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25) !important;
+    color: #1a1a1a !important;
   }
   
   .card {
