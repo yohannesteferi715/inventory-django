@@ -16,10 +16,62 @@ class Index(TemplateView):
 
 class Dashboard(LoginRequiredMixin,View):
     def get(self,request):
-
-        items=InvenotryItem.objects.filter(user_id=request.user.id).order_by('name')
+        items=InvenotryItem.objects.filter(user_id=request.user.id)
+        
+        # Search functionality
+        search_query = request.GET.get('search', '')
+        if search_query:
+            items = items.filter(name__icontains=search_query)
+        
+        # Filter by category
+        category_filter = request.GET.get('category', '')
+        if category_filter:
+            items = items.filter(category_id=category_filter)
+        
+        # Filter by stock status
+        stock_filter = request.GET.get('stock_status', '')
+        if stock_filter == 'low':
+            items = [item for item in items if item.is_low_stock]
+        elif stock_filter == 'in_stock':
+            items = [item for item in items if not item.is_low_stock]
+        
+        # Sorting
+        sort_by = request.GET.get('sort', 'name')
+        if sort_by == 'name':
+            if isinstance(items, list):
+                items = sorted(items, key=lambda x: x.name.lower())
+            else:
+                items = items.order_by('name')
+        elif sort_by == 'quantity_asc':
+            if isinstance(items, list):
+                items = sorted(items, key=lambda x: x.quantity)
+            else:
+                items = items.order_by('quantity')
+        elif sort_by == 'quantity_desc':
+            if isinstance(items, list):
+                items = sorted(items, key=lambda x: x.quantity, reverse=True)
+            else:
+                items = items.order_by('-quantity')
+        elif sort_by == 'date_new':
+            if isinstance(items, list):
+                items = sorted(items, key=lambda x: x.date_created, reverse=True)
+            else:
+                items = items.order_by('-date_created')
+        elif sort_by == 'date_old':
+            if isinstance(items, list):
+                items = sorted(items, key=lambda x: x.date_created)
+            else:
+                items = items.order_by('date_created')
+        
+        categories = Category.objects.all()
+        
         return render(request,'inventory/dashboard.html',{
-        'items':items
+            'items':items,
+            'categories': categories,
+            'search_query': search_query,
+            'selected_category': category_filter,
+            'selected_sort': sort_by,
+            'selected_stock_status': stock_filter,
         })
 class SignUpView(View):
     def get(self,request):

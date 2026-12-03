@@ -2,59 +2,174 @@
 
 {% block content %}
 {% include 'inventory/nav.html' %}
-<div class="row">
-  <div class="col-md-10 col-11 mx-auto mt-5">
-<div class="d-flex justify-content-end" >
 
-    <a href="{% url 'additem' %}" class="btn btn-primary">+</a>
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
+      <!-- Header Section -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="bi bi-box-seam"></i> My Inventory</h2>
+        <a href="{% url 'additem' %}" class="btn btn-primary btn-lg">
+          <i class="bi bi-plus-circle"></i> Add New Item
+        </a>
+      </div>
+
+      <!-- Search and Filter Section -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <form method="get" action="{% url 'dashboard' %}" class="row g-3">
+            <!-- Search Bar -->
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Search</label>
+              <input type="text" name="search" class="form-control" 
+                     placeholder="Search by item name..." 
+                     value="{{ search_query }}">
+            </div>
+
+            <!-- Category Filter -->
+            <div class="col-md-3">
+              <label class="form-label fw-bold">Category</label>
+              <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                  <option value="{{ category.id }}" 
+                          {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Stock Status Filter -->
+            <div class="col-md-2">
+              <label class="form-label fw-bold">Stock Status</label>
+              <select name="stock_status" class="form-select">
+                <option value="">All Items</option>
+                <option value="low" {% if selected_stock_status == 'low' %}selected{% endif %}>
+                  Low Stock
+                </option>
+                <option value="in_stock" {% if selected_stock_status == 'in_stock' %}selected{% endif %}>
+                  In Stock
+                </option>
+              </select>
+            </div>
+
+            <!-- Sort By -->
+            <div class="col-md-2">
+              <label class="form-label fw-bold">Sort By</label>
+              <select name="sort" class="form-select">
+                <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>
+                  Name (A-Z)
+                </option>
+                <option value="quantity_asc" {% if selected_sort == 'quantity_asc' %}selected{% endif %}>
+                  Quantity (Low-High)
+                </option>
+                <option value="quantity_desc" {% if selected_sort == 'quantity_desc' %}selected{% endif %}>
+                  Quantity (High-Low)
+                </option>
+                <option value="date_new" {% if selected_sort == 'date_new' %}selected{% endif %}>
+                  Newest First
+                </option>
+                <option value="date_old" {% if selected_sort == 'date_old' %}selected{% endif %}>
+                  Oldest First
+                </option>
+              </select>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="col-md-1 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-funnel"></i> Filter
+              </button>
+            </div>
+          </form>
+          
+          <!-- Clear Filters -->
+          {% if search_query or selected_category or selected_stock_status or selected_sort != 'name' %}
+          <div class="mt-3">
+            <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-x-circle"></i> Clear All Filters
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          {% if items|length == 0 %}
+            <div class="text-center py-5">
+              <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+              <p class="text-muted mt-3">No items found. Start by adding your first item!</p>
+              <a href="{% url 'additem' %}" class="btn btn-primary">Add Item</a>
+            </div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col" width="8%">ID</th>
+                    <th scope="col" width="30%">Name</th>
+                    <th scope="col" width="15%">Quantity</th>
+                    <th scope="col" width="17%">Category</th>
+                    <th scope="col" width="15%">Status</th>
+                    <th scope="col" width="15%" class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in items %}
+                  <tr>
+                    <th scope="row">{{ item.id }}</th>
+                    <td class="fw-bold">{{ item.name }}</td>
+                    <td>
+                      <span class="badge {% if item.is_low_stock %}bg-danger{% else %}bg-success{% endif %} rounded-pill">
+                        {{ item.quantity }} units
+                      </span>
+                    </td>
+                    <td>
+                      {% if item.category %}
+                        <span class="badge bg-info text-dark">{{ item.category.name }}</span>
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if item.is_low_stock %}
+                        <span class="badge bg-warning text-dark">
+                          <i class="bi bi-exclamation-triangle"></i> Low Stock
+                        </span>
+                      {% else %}
+                        <span class="badge bg-success">
+                          <i class="bi bi-check-circle"></i> In Stock
+                        </span>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'edit' item.id %}" class="btn btn-outline-primary" title="Edit">
+                          <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <a href="{% url 'delete' item.id %}" class="btn btn-outline-danger" title="Delete">
+                          <i class="bi bi-trash"></i> Delete
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Results Summary -->
+            <div class="mt-3 text-muted">
+              <small>Showing {{ items|length }} item{{ items|length|pluralize }}</small>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-<table class="table table-hover table-striped">
-   <thead>
-    <tr>
-        <th scope="col">ID</th>
-        <th scope="col">Name</th>
-        <th scope="col">Quantity</th>
-        <th scope="col">category</th>
-        <th scope="col"></th>
-        <th scope="col"></th>
-    </tr>
-   </thead>
-<tbody>
-  
-  {% if items|length == 0 %}
-    <tr>
-        <th scope="row">-</th>
-        <td>-</td>
-        <td>-</td>
-      
-    </tr>
-  
-    
-    {%endif%}
-  {% for item in items %}
 
-    <tr>
-      <th scope="row">
-
-       {{ item.id}}
-      </th>
-      <td>
-
-        {{item.name}}
-      </td>
-      <td>{{item.quantity}}</td>
-      <td>{{item.category.name}}</td>
-      <td><a href="{% url 'edit' item.id%}" class="btn btn-outline-secondary">Edit</a></td>
-      <td> <a href="{% url 'delete' item.id%}" class="btn btn-outline-secondary">Delete</a></td>
-    </tr>
-  {% endfor %}
-    
-
-    
-</tbody>
-</table>
-  </div>
-  </div>
-    
 {% endblock content %}
-    
