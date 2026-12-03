@@ -1,44 +1,45 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm" style="background-color: #667eea !important;">
   <div class="container-fluid px-4">
-    <a class="navbar-brand fw-bold" href="{% url 'index' %}">
+    <a class="navbar-brand fw-bold" href="{% url 'index' %}" style="font-size: 1.3rem; font-weight: 800; color: #ffffff !important;">
       <i class="bi bi-box-seam me-2"></i>Inventory Manager
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
       data-bs-target="#navbarNav"
       aria-controls="navbarNav"
       aria-expanded="false"
-      aria-label="Toggle navigation">
+      aria-label="Toggle navigation"
+      style="border-color: rgba(255, 255, 255, 0.5);">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarNav">
       {% if user.is_authenticated %}
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
-            <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}">
+            <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}" style="color: #ffffff; font-weight: 600;">
               <i class="bi bi-grid-3x3-gap-fill"></i> Dashboard
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{% url 'additem' %}">
+            <a class="nav-link" href="{% url 'additem' %}" style="color: #ffffff; font-weight: 600;">
               <i class="bi bi-plus-circle"></i> Add Item
             </a>
           </li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" style="color: #ffffff; font-weight: 600;">
               <i class="bi bi-download"></i> Export/Import
             </a>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{% url 'import_csv' %}">
+              <li><a class="dropdown-item" href="{% url 'import_csv' %}" style="color: #1a1a1a; font-weight: 600;">
                 <i class="bi bi-upload"></i> Import CSV
               </a></li>
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="{% url 'export_csv' %}">
+              <li><a class="dropdown-item" href="{% url 'export_csv' %}" style="color: #1a1a1a; font-weight: 600;">
                 <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
               </a></li>
-              <li><a class="dropdown-item" href="{% url 'export_excel' %}">
+              <li><a class="dropdown-item" href="{% url 'export_excel' %}" style="color: #1a1a1a; font-weight: 600;">
                 <i class="bi bi-file-earmark-excel"></i> Export Excel
               </a></li>
-              <li><a class="dropdown-item" href="{% url 'export_pdf' %}">
+              <li><a class="dropdown-item" href="{% url 'export_pdf' %}" style="color: #1a1a1a; font-weight: 600;">
                 <i class="bi bi-file-earmark-pdf"></i> Export PDF
               </a></li>
             </ul>
@@ -49,19 +50,19 @@
       <ul class="navbar-nav ms-auto">
         {% if user.is_authenticated %}
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" style="color: #ffffff; font-weight: 600;">
               <i class="bi bi-person-circle"></i> {{ user.username }}
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><h6 class="dropdown-header">Account</h6></li>
-              <li><a class="dropdown-item disabled" href="#">
+              <li><h6 class="dropdown-header" style="color: #0d0d0d; font-weight: 700;">Account</h6></li>
+              <li><a class="dropdown-item disabled" href="#" style="color: #595959; font-weight: 600;">
                 <i class="bi bi-envelope"></i> {{ user.email|default:"No email" }}
               </a></li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <form action="{% url 'logout' %}" method="post" class="px-3">
                   {% csrf_token %}
-                  <button type="submit" class="btn btn-danger btn-sm w-100">
+                  <button type="submit" class="btn btn-danger btn-sm w-100" style="font-weight: 700; background-color: #e74c3c !important; color: #ffffff !important;">
                     <i class="bi bi-box-arrow-right"></i> Logout
                   </button>
                 </form>
@@ -70,12 +71,12 @@
           </li>
         {% else %}
           <li class="nav-item">
-            <a class="nav-link" href="{% url 'login' %}">
+            <a class="nav-link" href="{% url 'login' %}" style="color: #ffffff; font-weight: 600;">
               <i class="bi bi-box-arrow-in-right"></i> Sign In
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link btn btn-light text-primary ms-2" href="{% url 'signup' %}">
+            <a class="nav-link btn btn-light text-primary ms-2" href="{% url 'signup' %}" style="font-weight: 700; background-color: #ffffff !important; color: #667eea !important; border: 2px solid #667eea !important;">
               <i class="bi bi-person-plus"></i> Sign Up
             </a>
           </li>

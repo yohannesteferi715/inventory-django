@@ -12,26 +12,26 @@
     </div>
     <div class="d-flex gap-2">
       <div class="btn-group" role="group">
-        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" style="background-color: white !important; color: #0d0d0d !important; border: 2px solid #d0d7de !important; font-weight: 700; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;">
           <i class="bi bi-download"></i> Export
         </button>
         <ul class="dropdown-menu">
-          <li><a class="dropdown-item" href="{% url 'export_csv' %}">
+          <li><a class="dropdown-item" href="{% url 'export_csv' %}" style="color: #1a1a1a; font-weight: 600;">
             <i class="bi bi-file-earmark-spreadsheet"></i> CSV
           </a></li>
-          <li><a class="dropdown-item" href="{% url 'export_excel' %}">
+          <li><a class="dropdown-item" href="{% url 'export_excel' %}" style="color: #1a1a1a; font-weight: 600;">
             <i class="bi bi-file-earmark-excel"></i> Excel
           </a></li>
-          <li><a class="dropdown-item" href="{% url 'export_pdf' %}">
+          <li><a class="dropdown-item" href="{% url 'export_pdf' %}" style="color: #1a1a1a; font-weight: 600;">
             <i class="bi bi-file-earmark-pdf"></i> PDF
           </a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="{% url 'import_csv' %}">
+          <li><a class="dropdown-item" href="{% url 'import_csv' %}" style="color: #1a1a1a; font-weight: 600;">
             <i class="bi bi-file-earmark-arrow-up"></i> Import
           </a></li>
         </ul>
       </div>
-      <a href="{% url 'additem' %}" class="btn btn-primary">
+      <a href="{% url 'additem' %}" class="btn btn-primary" style="background-color: #667eea !important; color: #ffffff !important; font-weight: 700; box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4) !important;">
         <i class="bi bi-plus-lg"></i> Add Item
       </a>
     </div>
@@ -227,7 +227,7 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label small mb-2" style="font-weight: 700; color: #0d0d0d;">&nbsp;</label>
-                <button type="submit" class="btn btn-primary w-100" style="border-radius: 8px;">
+                <button type="submit" class="btn btn-primary w-100" style="border-radius: 8px; background-color: #667eea !important; color: #ffffff !important; font-weight: 700; box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4) !important;">
                   Apply
                 </button>
               </div>
@@ -235,7 +235,7 @@
           </form>
           {% if search_query or selected_category or selected_stock_status or selected_sort != 'name' %}
             <div class="mt-3">
-              <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary">
+              <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary" style="background-color: white !important; color: #0d0d0d !important; border: 2px solid #d0d7de !important; font-weight: 700;">
                 Clear Filters
               </a>
             </div>
@@ -303,10 +303,10 @@
                   </td>
                   <td class="text-center">
                     <div class="btn-group btn-group-sm">
-                      <a href="{% url 'edit' item.id %}" class="btn btn-outline-primary" title="Edit">
+                      <a href="{% url 'edit' item.id %}" class="btn btn-outline-primary" title="Edit" style="background-color: white !important; color: #667eea !important; border: 2px solid #667eea !important; font-weight: 700;">
                         <i class="bi bi-pencil"></i>
                       </a>
-                      <a href="{% url 'delete' item.id %}" class="btn btn-outline-danger" title="Delete">
+                      <a href="{% url 'delete' item.id %}" class="btn btn-outline-danger" title="Delete" style="background-color: white !important; color: #e74c3c !important; border: 2px solid #e74c3c !important; font-weight: 700;">
                         <i class="bi bi-trash"></i>
                       </a>
                     </div>
