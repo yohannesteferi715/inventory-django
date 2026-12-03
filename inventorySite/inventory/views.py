@@ -10,6 +10,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from .forms import InvenotryItemForm
 import json
+import csv
+from django.http import HttpResponse
 # Create your views here.
 @method_decorator(never_cache, name='dispatch')
 class Index(TemplateView):
@@ -141,3 +143,103 @@ class DeleteItem(LoginRequiredMixin,DeleteView):
     success_url=reverse_lazy('dashboard')
     context_object_name='item'
 
+
+class ExportCSV(LoginRequiredMixin, View):
+    """Export inventory items to CSV format"""
+    def get(self, request):
+        # Get user's items
+        items = InvenotryItem.objects.filter(user_id=request.user.id).order_by('name')
+        
+        # Create the HttpResponse object with CSV header
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="inventory_export.csv"'
+        
+        # Create CSV writer
+        writer = csv.writer(response)
+        
+        # Write header row
+        writer.writerow(['ID', 'Name', 'Quantity', 'Category', 'Low Stock Threshold', 'Status', 'Date Created'])
+        
+        # Write data rows
+        for item in items:
+            status = 'Low Stock' if item.is_low_stock else 'In Stock'
+            category_name = item.category.name if item.category else 'Uncategorized'
+            writer.writerow([
+                item.id,
+                item.name,
+                item.quantity,
+                category_name,
+                item.low_stock_threshold,
+                status,
+                item.date_created.strftime('%Y-%m-%d %H:%M:%S')
+            ])
+        
+        return response
+
+class ExportExcel(LoginRequiredMixin, View):
+    """Export inventory items to Excel format using openpyxl"""
+    def get(self, request):
+        try:
+            from openpyxl import Workbook
+            from openpyxl.styles import Font, PatternFill, Alignment
+            from openpyxl.utils import get_column_letter
+        except ImportError:
+            messages.error(request, 'Excel export requires openpyxl. Install it with: pip install openpyxl')
+            return redirect('dashboard')
+        
+        # Get user's items
+        items = InvenotryItem.objects.filter(user_id=request.user.id).order_by('name')
+        
+        # Create workbook and worksheet
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Inventory"
+        
+        # Define header style
+        header_fill = PatternFill(start_color='4F81BD', end_color='4F81BD', fill_type='solid')
+        header_font = Font(bold=True, color='FFFFFF', size=12)
+        
+        # Write headers
+        headers = ['ID', 'Name', 'Quantity', 'Category', 'Low Stock Threshold', 'Status', 'Date Created']
+        for col_num, header in enumerate(headers, 1):
+            cell = ws.cell(row=1, column=col_num, value=header)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal='center', vertical='center')
+        
+        # Write data rows
+        for row_num, item in enumerate(items, 2):
+            status = 'Low Stock' if item.is_low_stock else 'In Stock'
+            category_name = item.category.name if item.category else 'Uncategorized'
+            
+            ws.cell(row=row_num, column=1, value=item.id)
+            ws.cell(row=row_num, column=2, value=item.name)
+            ws.cell(row=row_num, column=3, value=item.quantity)
+            ws.cell(row=row_num, column=4, value=category_name)
+            ws.cell(row=row_num, column=5, value=item.low_stock_threshold)
+            ws.cell(row=row_num, column=6, value=status)
+            ws.cell(row=row_num, column=7, value=item.date_created.strftime('%Y-%m-%d %H:%M:%S'))
+            
+            # Color code the status
+            status_cell = ws.cell(row=row_num, column=6)
+            if item.is_low_stock:
+                status_cell.fill = PatternFill(start_color='FFC7CE', end_color='FFC7CE', fill_type='solid')
+                status_cell.font = Font(color='9C0006', bold=True)
+            else:
+                status_cell.fill = PatternFill(start_color='C6EFCE', end_color='C6EFCE', fill_type='solid')
+                status_cell.font = Font(color='006100', bold=True)
+        
+        # Adjust column widths
+        for col_num in range(1, len(headers) + 1):
+            ws.column_dimensions[get_column_letter(col_num)].width = 20
+        
+        # Create the HttpResponse object with Excel header
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = 'attachment; filename="inventory_export.xlsx"'
+        
+        # Save workbook to response
+        wb.save(response)
+        
+        return response
