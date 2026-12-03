@@ -1,20 +1,109 @@
 {% extends 'inventory/base.html' %}
-{% load crispy_forms_tags %}
 
-{% block content  %}
+{% block content %}
 
-    <div class="row">
-        <div class="coll col-md-4 mx-auto mt-5">
-            <h1>Login</h1>
-            <form method='post'>
-                {% csrf_token %}
-                {{form | crispy}}
-                <button class="btn btn-outline-secondary">Sign in</button>
-            </form>
-            <div class="pt-3">
-                <small class="text-muted">Create New Account<a href="{% url 'signup' %}"class='ml-2'> SIgn Up</a></small>
+<div class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <!-- Login Card -->
+        <div class="card shadow-lg border-0 rounded-4">
+          <div class="card-body p-5">
+            <!-- Logo/Icon -->
+            <div class="text-center mb-4">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-box-seam text-primary" style="font-size: 2.5rem;"></i>
+              </div>
+              <h2 class="fw-bold mb-2">Welcome Back!</h2>
+              <p class="text-muted">Sign in to your inventory account</p>
             </div>
+
+            <!-- Login Form -->
+            <form method="post">
+              {% csrf_token %}
+              
+              <!-- Username Field -->
+              <div class="mb-3">
+                <label class="form-label fw-bold">
+                  <i class="bi bi-person"></i> Username
+                </label>
+                <input type="text" name="username" class="form-control form-control-lg" placeholder="Enter your username" required autofocus>
+              </div>
+
+              <!-- Password Field -->
+              <div class="mb-4">
+                <label class="form-label fw-bold">
+                  <i class="bi bi-lock"></i> Password
+                </label>
+                <input type="password" name="password" class="form-control form-control-lg" placeholder="Enter your password" required>
+              </div>
+
+              <!-- Error Messages -->
+              {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center" role="alert">
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                  <div>
+                    Invalid username or password. Please try again.
+                  </div>
+                </div>
+              {% endif %}
+
+              <!-- Submit Button -->
+              <div class="d-grid mb-4">
+                <button type="submit" class="btn btn-primary btn-lg py-3">
+                  <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </button>
+              </div>
+            </form>
+
+            <!-- Divider -->
+            <div class="text-center mb-3">
+              <hr class="my-4">
+            </div>
+
+            <!-- Sign Up Link -->
+            <div class="text-center">
+              <p class="text-muted mb-0">
+                Don't have an account? 
+                <a href="{% url 'signup' %}" class="text-primary fw-bold text-decoration-none">
+                  Create Account <i class="bi bi-arrow-right"></i>
+                </a>
+              </p>
+            </div>
+          </div>
         </div>
+
+        <!-- Back to Home -->
+        <div class="text-center mt-4">
+          <a href="{% url 'index' %}" class="text-white text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Back to Home
+          </a>
+        </div>
+      </div>
     </div>
-        {% endblock content  %}
-    
+  </div>
+</div>
+
+<style>
+  .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+  }
+  
+  .card {
+    animation: slideUp 0.5s ease;
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+{% endblock content %}
