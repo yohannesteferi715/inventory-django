@@ -243,3 +243,108 @@ class ExportExcel(LoginRequiredMixin, View):
         wb.save(response)
         
         return response
+
+class ImportCSV(LoginRequiredMixin, View):
+    """Import inventory items from CSV file"""
+    
+    def get(self, request):
+        return render(request, 'inventory/import_csv.html')
+    
+    def post(self, request):
+        if 'csv_file' not in request.FILES:
+            messages.error(request, 'No file uploaded.')
+            return render(request, 'inventory/import_csv.html')
+        
+        csv_file = request.FILES['csv_file']
+        
+        # Validate file extension
+        if not csv_file.name.endswith('.csv'):
+            messages.error(request, 'File must be a CSV format.')
+            return render(request, 'inventory/import_csv.html')
+        
+        # Decode the file
+        try:
+            decoded_file = csv_file.read().decode('utf-8').splitlines()
+        except Exception as e:
+            messages.error(request, f'Error reading file: {str(e)}')
+            return render(request, 'inventory/import_csv.html')
+        
+        # Parse CSV
+        reader = csv.DictReader(decoded_file)
+        
+        # Track results
+        success_count = 0
+        error_count = 0
+        errors = []
+        
+        # Validate headers
+        expected_headers = ['name', 'quantity', 'category', 'low_stock_threshold']
+        if not all(header in reader.fieldnames for header in expected_headers):
+            messages.error(request, f'CSV must have headers: {", ".join(expected_headers)}')
+            return render(request, 'inventory/import_csv.html')
+        
+        # Process each row
+        for row_num, row in enumerate(reader, start=2):  # start=2 because row 1 is header
+            try:
+                # Validate required fields
+                if not row.get('name') or not row.get('name').strip():
+                    errors.append(f'Row {row_num}: Name is required')
+                    error_count += 1
+                    continue
+                
+                # Validate quantity
+                try:
+                    quantity = int(row.get('quantity', 0))
+                    if quantity < 0:
+                        raise ValueError('Quantity cannot be negative')
+                except ValueError:
+                    errors.append(f'Row {row_num}: Invalid quantity value')
+                    error_count += 1
+                    continue
+                
+                # Validate low stock threshold
+                try:
+                    threshold = int(row.get('low_stock_threshold', 10))
+                    if threshold < 0:
+                        raise ValueError('Threshold cannot be negative')
+                except ValueError:
+                    errors.append(f'Row {row_num}: Invalid low_stock_threshold value')
+                    error_count += 1
+                    continue
+                
+                # Get or create category
+                category = None
+                category_name = row.get('category', '').strip()
+                if category_name:
+                    category, created = Category.objects.get_or_create(name=category_name)
+                
+                # Create the item
+                InvenotryItem.objects.create(
+                    name=row['name'].strip(),
+                    quantity=quantity,
+                    category=category,
+                    low_stock_threshold=threshold,
+                    user=request.user
+                )
+                success_count += 1
+                
+            except Exception as e:
+                errors.append(f'Row {row_num}: {str(e)}')
+                error_count += 1
+        
+        # Display results
+        if success_count > 0:
+            messages.success(request, f'Successfully imported {success_count} item(s).')
+        
+        if error_count > 0:
+            error_message = f'{error_count} row(s) failed to import.'
+            if errors:
+                error_message += ' Errors: ' + '; '.join(errors[:5])  # Show first 5 errors
+                if len(errors) > 5:
+                    error_message += f' ... and {len(errors) - 5} more'
+            messages.warning(request, error_message)
+        
+        if success_count == 0 and error_count == 0:
+            messages.info(request, 'No items to import.')
+        
+        return redirect('dashboard')
