@@ -14,6 +14,139 @@
         </a>
       </div>
 
+      <!-- Analytics Dashboard -->
+      <div class="row mb-4">
+        <!-- Total Items Card -->
+        <div class="col-md-3 mb-3">
+          <div class="card shadow-sm border-start border-primary border-4">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted text-uppercase mb-1">Total Items</h6>
+                  <h2 class="mb-0 fw-bold">{{ total_items }}</h2>
+                </div>
+                <div class="text-primary" style="font-size: 2.5rem;">
+                  <i class="bi bi-box-seam"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Quantity Card -->
+        <div class="col-md-3 mb-3">
+          <div class="card shadow-sm border-start border-success border-4">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted text-uppercase mb-1">Total Quantity</h6>
+                  <h2 class="mb-0 fw-bold">{{ total_quantity }}</h2>
+                </div>
+                <div class="text-success" style="font-size: 2.5rem;">
+                  <i class="bi bi-stack"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert Card -->
+        <div class="col-md-3 mb-3">
+          <div class="card shadow-sm border-start border-warning border-4">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted text-uppercase mb-1">Low Stock Items</h6>
+                  <h2 class="mb-0 fw-bold text-warning">{{ low_stock_count }}</h2>
+                </div>
+                <div class="text-warning" style="font-size: 2.5rem;">
+                  <i class="bi bi-exclamation-triangle"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories Card -->
+        <div class="col-md-3 mb-3">
+          <div class="card shadow-sm border-start border-info border-4">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted text-uppercase mb-1">Categories</h6>
+                  <h2 class="mb-0 fw-bold">{{ categories|length }}</h2>
+                </div>
+                <div class="text-info" style="font-size: 2.5rem;">
+                  <i class="bi bi-tags"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts and Low Stock Alerts Row -->
+      <div class="row mb-4">
+        <!-- Category Distribution Chart -->
+        <div class="col-md-6 mb-3">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Items by Category</h5>
+            </div>
+            <div class="card-body">
+              {% if category_data %}
+              <canvas id="categoryChart" height="250"></canvas>
+              {% else %}
+              <div class="text-center py-5 text-muted">
+                <i class="bi bi-pie-chart" style="font-size: 3rem;"></i>
+                <p class="mt-2">No category data available</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="col-md-6 mb-3">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0"><i class="bi bi-bell"></i> Low Stock Alerts</h5>
+            </div>
+            <div class="card-body">
+              {% if low_stock_items %}
+              <div class="list-group list-group-flush">
+                {% for item in low_stock_items %}
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <h6 class="mb-0">{{ item.name }}</h6>
+                    <small class="text-muted">
+                      {% if item.category %}{{ item.category.name }}{% else %}Uncategorized{% endif %}
+                    </small>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-danger rounded-pill">{{ item.quantity }} left</span>
+                    <br>
+                    <small class="text-muted">Threshold: {{ item.low_stock_threshold }}</small>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <div class="mt-3">
+                <a href="?stock_status=low" class="btn btn-sm btn-outline-warning">
+                  View All Low Stock Items
+                </a>
+              </div>
+              {% else %}
+              <div class="text-center py-5 text-muted">
+                <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+                <p class="mt-2 fw-bold text-success">All items are well stocked!</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Search and Filter Section -->
       <div class="card shadow-sm mb-4">
         <div class="card-body">
@@ -171,5 +304,69 @@
     </div>
   </div>
 </div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  {% if category_data %}
+  // Category Distribution Pie Chart
+  const ctx = document.getElementById('categoryChart');
+  const categoryData = {{ category_data|safe }};
+  
+  const labels = categoryData.map(item => item.name);
+  const data = categoryData.map(item => item.count);
+  
+  // Generate colors for each category
+  const colors = [
+    'rgba(255, 99, 132, 0.8)',
+    'rgba(54, 162, 235, 0.8)',
+    'rgba(255, 206, 86, 0.8)',
+    'rgba(75, 192, 192, 0.8)',
+    'rgba(153, 102, 255, 0.8)',
+    'rgba(255, 159, 64, 0.8)',
+    'rgba(199, 199, 199, 0.8)',
+    'rgba(83, 102, 255, 0.8)',
+  ];
+  
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors.slice(0, labels.length),
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            font: {
+              size: 12
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const label = context.label || '';
+              const value = context.parsed;
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const percentage = ((value / total) * 100).toFixed(1);
+              return label + ': ' + value + ' items (' + percentage + '%)';
+            }
+          }
+        }
+      }
+    }
+  });
+  {% endif %}
+</script>
 
 {% endblock content %}

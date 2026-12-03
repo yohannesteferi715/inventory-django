@@ -9,6 +9,7 @@ from .models import InvenotryItem,Category
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from .forms import InvenotryItemForm
+import json
 # Create your views here.
 @method_decorator(never_cache, name='dispatch')
 class Index(TemplateView):
@@ -17,6 +18,28 @@ class Index(TemplateView):
 class Dashboard(LoginRequiredMixin,View):
     def get(self,request):
         items=InvenotryItem.objects.filter(user_id=request.user.id)
+        
+        # Calculate analytics before filtering
+        total_items = items.count()
+        low_stock_items = [item for item in items if item.is_low_stock]
+        low_stock_count = len(low_stock_items)
+        
+        # Category breakdown
+        categories = Category.objects.all()
+        category_data = []
+        for category in categories:
+            count = items.filter(category=category).count()
+            if count > 0:
+                category_data.append({
+                    'name': category.name,
+                    'count': count
+                })
+        
+        # Total quantity across all items
+        total_quantity = sum(item.quantity for item in items)
+        
+        # Recent items (last 5 added)
+        recent_items = items.order_by('-date_created')[:5]
         
         # Search functionality
         search_query = request.GET.get('search', '')
@@ -63,8 +86,6 @@ class Dashboard(LoginRequiredMixin,View):
             else:
                 items = items.order_by('date_created')
         
-        categories = Category.objects.all()
-        
         return render(request,'inventory/dashboard.html',{
             'items':items,
             'categories': categories,
@@ -72,6 +93,13 @@ class Dashboard(LoginRequiredMixin,View):
             'selected_category': category_filter,
             'selected_sort': sort_by,
             'selected_stock_status': stock_filter,
+            # Analytics data
+            'total_items': total_items,
+            'low_stock_count': low_stock_count,
+            'total_quantity': total_quantity,
+            'category_data': json.dumps(category_data),
+            'recent_items': recent_items,
+            'low_stock_items': low_stock_items[:5],  # Top 5 low stock items
         })
 class SignUpView(View):
     def get(self,request):
