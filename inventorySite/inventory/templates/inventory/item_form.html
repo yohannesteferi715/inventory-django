@@ -1,26 +1,91 @@
 {% extends 'inventory/base.html' %}
-{% load crispy_forms_tags %}
-
 
 {% block content %}
 {% include 'inventory/nav.html' %}
- <a href="{% url 'dashboard' %}" class="btn btn-outline-primary my-3 mx-4">Go Back</a>
-    <div class="row">
-        <div class="coll-11 col-md-4 mx-auto mt-5" >
-            <h1>Inventory Item</h1>
-            <form action="" method="POST">
 
-                {% csrf_token %}
-                {{form|crispy}}
-                <div class="mt-3">
-                    <button class="btn btn-primary">
-                        Add Item
-                    </button>
-                </div>
-            </form>
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <!-- Back Button -->
+      <div class="mb-3">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+
+      <!-- Form Card -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="bi bi-box-seam"></i>
+            {% if object %}Edit Item{% else %}Add New Item{% endif %}
+          </h4>
         </div>
+        <div class="card-body p-4">
+          <form method="POST">
+            {% csrf_token %}
+            
+            <!-- Name Field -->
+            <div class="mb-3">
+              <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">
+                <i class="bi bi-tag"></i> Item Name <span class="text-danger">*</span>
+              </label>
+              {{ form.name }}
+              {% if form.name.errors %}
+                <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Quantity Field -->
+            <div class="mb-3">
+              <label for="{{ form.quantity.id_for_label }}" class="form-label fw-bold">
+                <i class="bi bi-123"></i> Quantity <span class="text-danger">*</span>
+              </label>
+              {{ form.quantity }}
+              {% if form.quantity.errors %}
+                <div class="text-danger small mt-1">{{ form.quantity.errors }}</div>
+              {% endif %}
+              <div class="form-text">Enter the current stock quantity</div>
+            </div>
+
+            <!-- Category Field -->
+            <div class="mb-3">
+              <label for="{{ form.category.id_for_label }}" class="form-label fw-bold">
+                <i class="bi bi-folder"></i> Category
+              </label>
+              {{ form.category }}
+              {% if form.category.errors %}
+                <div class="text-danger small mt-1">{{ form.category.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Low Stock Threshold Field -->
+            <div class="mb-4">
+              <label for="{{ form.low_stock_threshold.id_for_label }}" class="form-label fw-bold">
+                <i class="bi bi-exclamation-triangle"></i> Low Stock Alert Threshold <span class="text-danger">*</span>
+              </label>
+              {{ form.low_stock_threshold }}
+              {% if form.low_stock_threshold.errors %}
+                <div class="text-danger small mt-1">{{ form.low_stock_threshold.errors }}</div>
+              {% endif %}
+              <div class="form-text">You'll be alerted when quantity falls below this number</div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-circle"></i>
+                {% if object %}Update Item{% else %}Add Item{% endif %}
+              </button>
+              <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
-    
+  </div>
+</div>
+
 {% endblock content %}
-    
-    
