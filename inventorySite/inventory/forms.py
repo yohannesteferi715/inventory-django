@@ -14,4 +14,10 @@ class InvenotryItemForm(forms.ModelForm):
     
     class Meta:
         model=InvenotryItem
-        fields=['name','quantity','category']
+        fields=['name','quantity','category','low_stock_threshold']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Item name'}),
+            'quantity': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Quantity', 'min': '0'}),
+            'category': forms.Select(attrs={'class': 'form-select'}),
+            'low_stock_threshold': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Low stock alert threshold', 'min': '0'}),
+        }
